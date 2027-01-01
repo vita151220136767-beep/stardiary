@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#9d4edd" />
+  <title>✦ Звёздный Дневник ★</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #ffe5f4 0%, #f3d5ff 50%, #e0c3fc 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --pink: #ff5ca8;
+      --pink-dark: #e03e88;
+      --purple: #8a2be2;
+      --purple-light: #c77dff;
+      --text: #3c096c;
+      --muted: #7b2cbf;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+
+    /* Фоновые 4- и 5-конечные звёзды */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-star {
+      position: absolute;
+      opacity: 0.25;
+      animation: floatStar 6s ease-in-out infinite alternate;
+    }
+    @keyframes floatStar {
+      from { transform: translateY(0) rotate(0deg) scale(1); }
+      to { transform: translateY(-15px) rotate(12deg) scale(1.08); }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Шапка с декоративными звёздами */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 16px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 2px solid #ffb3d9;
+      box-shadow: 0 8px 24px rgba(138, 43, 226, 0.15);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Навигация */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      border: 2px solid #e0aaff;
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 92, 168, 0.35);
+    }
+
+    /* Основная карточка */
+    .panel {
+      display: none;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      padding: 18px;
+      border: 2px solid #f7aef8;
+      box-shadow: 0 10px 30px rgba(138, 43, 226, 0.14);
+    }
+    .panel.active { display: block; }
+
+    /* Формы ввода */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    input, select {
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #e0aaff;
+      background: white;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      flex: 1;
+      min-width: 110px;
+    }
+    input:focus, select:focus {
+      border-color: var(--pink);
+    }
+
+    /* Кнопка со звёздным акцентом */
+    .btn-star {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-star:hover {
+      transform: scale(1.03);
+      box-shadow: 0 4px 14px rgba(157, 78, 221, 0.4);
+    }
+
+    /* Элементы списков */
+    .item-card {
+      background: linear-gradient(90deg, #fff0f8, #f8edff);
+      border: 1.5px solid #e0aaff;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .day-title {
+      font-weight: 800;
+      color: var(--purple);
+      margin: 14px 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Звёздный значок номера / оценки (5-конечная или 4-конечная звезда) */
+    .star-badge {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 5-конечная звезда */
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%,
+        50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+      );
+    }
+
+    .four-star-badge {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      background: linear-gradient(135deg, #c77dff, var(--pink));
+      color: white;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 4-конечная звезда */
+      clip-path: polygon(
+        50% 0%, 63% 37%, 100% 50%, 63% 63%,
+        50% 100%, 37% 63%, 0% 50%, 37% 37%
+      );
+    }
+
+    /* Чекбокс-звезда для домашки */
+    .hw-check {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      background: #e0aaff;
+      cursor: pointer;
+      transition: 0.2s;
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%,
+        50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+      );
+    }
+    .hw-check.done {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      transform: rotate(72deg);
+    }
+    .hw-text.done {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      color: var(--pink-dark);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+    .del-btn:hover { background: #ffd6e7; }
+
+    .avg-banner {
+      background: linear-gradient(90deg, #ffccd5, #e0aaff);
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .tab-btn { font-size: 0.78rem; padding: 8px 4px; }
+      header h1 { font-size: 1.35rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Декоративный фон из 4- и 5-конечных звёзд -->
+  <div class="bg-stars" id="bgStars"></div>
+
+  <div class="app-container">
+    <header>
+      <h1>
+        <span>✦</span> Звёздный Дневник <span>★</span>
+      </h1>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('schedule', this)">
+        <span>★</span> Уроки
+      </button>
+      <button class="tab-btn" onclick="switchTab('bells', this)">
+        <span>✦</span> Звонки
+      </button>
+      <button class="tab-btn" onclick="switchTab('hw', this)">
+        <span>★</span> Домашка
+      </button>
+      <button class="tab-btn" onclick="switchTab('grades', this)">
+        <span>✦</span> Оценки
+      </button>
+    </nav>
+
+    <!-- 1. РАСПИСАНИЕ УРОКОВ -->
+    <section id="schedule" class="panel active">
+      <div class="form-row">
+        <select id="schDay">
+          <option>Понедельник</option>
+          <option>Вторник</option>
+          <option>Среда</option>
+          <option>Четверг</option>
+          <option>Пятница</option>
+          <option>Суббота</option>
+        </select>
+        <input type="number" id="schNum" placeholder="№" min="1" max="12" style="max-width: 75px;">
+        <input type="text" id="schSubj" placeholder="Предмет">
+        <input type="text" id="schRoom" placeholder="Кабинет" style="max-width: 110px;">
+        <button class="btn-star" onclick="addSchedule()">✦ Добавить</button>
+      </div>
+      <div id="scheduleList"></div>
+    </section>
+
+    <!-- 2. ЗВОНКИ И ПЕРЕРЫВЫ -->
+    <section id="bells" class="panel">
+      <div class="form-row">
+        <input type="number" id="bellNum" placeholder="№" min="1" max="12" style="max-width: 75px;">
+        <input type="time" id="bellStart" title="Начало урока">
+        <input type="time" id="bellEnd" title="Конец урока">
+        <input type="text" id="bellBreak" placeholder="Перемена (напр. 15 мин)">
+        <button class="btn-star" onclick="addBell()">★ Добавить</button>
+      </div>
+      <div id="bellsList"></div>
+    </section>
+
+    <!-- 3. ДОМАШНИЕ ЗАДАНИЯ -->
+    <section id="hw" class="panel">
+      <div class="form-row">
+        <input type="text" id="hwSubj" placeholder="Предмет" style="max-width: 180px;">
+        <input type="text" id="hwTask" placeholder="Что задали...">
+        <button class="btn-star" onclick="addHw()">✦ Записать</button>
+      </div>
+      <div id="hwList"></div>
+    </section>
+
+    <!-- 4. ОЦЕНКИ -->
+    <section id="grades" class="panel">
+      <div class="form-row">
+        <input type="text" id="grSubj" placeholder="Предмет">
+        <input type="number" id="grVal" placeholder="Оценка" min="1" max="12" style="max-width: 100px;">
+        <input type="text" id="grNote" placeholder="За что (контрольная...)">
+        <button class="btn-star" onclick="addGrade()">★ Поставить</button>
+      </div>
+      <div class="avg-banner" id="avgBanner">✦ Средний балл: —</div>
+      <div id="gradesList"></div>
+    </section>
+  </div>
+
+  <script>
+    const bgContainer = document.getElementById('bgStars');
+    const star5SVG = `<svg viewBox="0 0 24 24" fill="#ff5ca8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+    const star4SVG = `<svg viewBox="0 0 24 24" fill="#9d4edd"><path d="M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9L12 1Z"/></svg>`;
+
+    for (let i = 0; i < 22; i++) {
+      const div = document.createElement('div');
+      div.className = 'bg-star';
+      const size = Math.floor(Math.random() * 24) + 16;
+      div.style.width = size + 'px';
+      div.style.height = size + 'px';
+      div.style.left = Math.random() * 96 + '%';
+      div.style.top = Math.random() * 96 + '%';
+      div.style.animationDelay = (Math.random() * 4) + 's';
+      div.innerHTML = i % 2 === 0 ? star5SVG : star4SVG;
+      bgContainer.appendChild(div);
+    }
+
+    let data = JSON.parse(localStorage.getItem('starDiaryData')) || {
+      schedule: [], bells: [], hw: [], grades: []
+    };
+
+    function saveData() {
+      localStorage.setItem('starDiaryData', JSON.stringify(data));
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function addSchedule() {
+      const day = document.getElementById('schDay').value;
+      const num = parseInt(document.getElementById('schNum').value);
+      const subj = document.getElementById('schSubj').value.trim();
+      const room = document.getElementById('schRoom').value.trim();
+      if (!num || !subj) return;
+      data.schedule.push({ id: Date.now(), day, num, subj, room });
+      saveData();
+      document.getElementById('schNum').value = '';
+      document.getElementById('schSubj').value = '';
+      document.getElementById('schRoom').value = '';
+      renderSchedule();
+    }
+    function renderSchedule() {
+      const container = document.getElementById('scheduleList');
+      container.innerHTML = '';
+      const days = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+      days.forEach(day => {
+        const items = data.schedule.filter(i => i.day === day).sort((a, b) => a.num - b.num);
+        if (items.length) {
+          container.innerHTML += `<div class="day-title">✦ ${day}</div>`;
+          items.forEach(item => {
+            container.innerHTML += `<div class="item-card">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="star-badge">${item.num}</div>
+                <div><strong>${item.subj}</strong> ${item.room ? `(каб. ${item.room})` : ''}</div>
+              </div>
+              <button class="del-btn" onclick="deleteItem('schedule', ${item.id})">✖</button>
+            </div>`;
+          });
+        }
+      });
+    }
+
+    function addBell() {
+      const num = parseInt(document.getElementById('bellNum').value);
+      const start = document.getElementById('bellStart').value;
+      const end = document.getElementById('bellEnd').value;
+      const brk = document.getElementById('bellBreak').value.trim();
+      if (!num || !start || !end) return;
+      data.bells.push({ id: Date.now(), num, start, end, brk });
+      saveData();
+      document.getElementById('bellNum').value = '';
+      document.getElementById('bellBreak').value = '';
+      renderBells();
+    }
+
+    function renderBells() {
+      const container = document.getElementById('bellsList');
+      container.innerHTML = '';
+      data.bells.sort((a, b) => a.num - b.num).forEach(b => {
+        container.innerHTML += `<div class="item-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="four-star-badge">${b.num}</div>
+            <div><strong>${b.start} — ${b.end}</strong> ${b.brk ? `✦ Перемена: ${b.brk}` : ''}</div>
+          </div>
+          <button class="del-btn" onclick="deleteItem('bells', ${b.id})">✖</button>
+        </div>`;
+      });
+    }
+
+    function addHw() {
+      const subj = document.getElementById('hwSubj').value.trim();
+      const task = document.getElementById('hwTask').value.trim();
+      if (!subj || !task) return;
+      data.hw.unshift({ id: Date.now(), subj, task, done: false });
+      saveData();
+      document.getElementById('hwSubj').value = '';
+      document.getElementById('hwTask').value = '';
+      renderHw();
+    }
+
+    function toggleHw(id) {
+      const item = data.hw.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      saveData();
+      renderHw();
+    }
+
+    function renderHw() {
+      const container = document.getElementById('hwList');
+      container.innerHTML = '';
+      const sorted = [...data.hw].sort((a, b) => a.done - b.done);
+      sorted.forEach(h => {
+        container.innerHTML += `<div class="item-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="hw-check ${h.done ? 'done' : ''}" onclick="toggleHw(${h.id})" title="Отметить"></div>
+            <div class="hw-text ${h.done ? 'done' : ''}"><strong>${h.subj}:</strong> ${h.task}</div>
+          </div>
+          <button class="del-btn" onclick="deleteItem('hw', ${h.id})">✖</button>
+        </div>`;
+      });
+    }
+
+    function addGrade() {
+      const subj = document.getElementById('grSubj').value.trim();
+      const val = parseFloat(document.getElementById('grVal').value);
+      const note = document.getElementById('grNote').value.trim();
+      if (!subj || isNaN(val)) return;
+      data.grades.unshift({ id: Date.now(), subj, val, note });
+      saveData();
+      document.getElementById('grSubj').value = '';
+      document.getElementById('grVal').value = '';
+      document.getElementById('grNote').value = '';
+      renderGrades();
+    }
+
+    function renderGrades() {
+      const container = document.getElementById('gradesList');
+      const banner = document.getElementById('avgBanner');
+      container.innerHTML = '';
+      if (data.grades.length) {
+        const avg = data.grades.reduce((s, g) => s + g.val, 0) / data.grades.length;
+        banner.innerHTML = `★ Общий средний балл: ${avg.toFixed(2)}`;
+      } else {
+        banner.innerHTML = `✦ Общий средний балл: пока нет оценок`;
+      }
+      data.grades.forEach(g => {
+        container.innerHTML += `<div class="item-card">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="star-badge">${g.val}</div>
+            <div><strong>${g.subj}</strong> ${g.note ? `(${g.note})` : ''}</div>
+          </div>
+          <button class="del-btn" onclick="deleteItem('grades', ${g.id})">✖</button>
+        </div>`;
+      });
+    }
+
+    function deleteItem(section, id) {
+      data[section] = data[section].filter(i => i.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSchedule(); renderBells(); renderHw(); renderGrades();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
