@@ -334,15 +334,24 @@
       <div id="bellsList"></div>
     </section>
 
-    <!-- 3. ДОМАШНИЕ ЗАДАНИЯ -->
+       <!-- 3. ДОМАШНИЕ ЗАДАНИЯ -->
     <section id="hw" class="panel">
       <div class="form-row">
-        <input type="text" id="hwSubj" placeholder="Предмет" style="max-width: 180px;">
-        <input type="text" id="hwTask" placeholder="Что задали...">
+        <input type="text" id="hwSubj" placeholder="Предмет" style="max-width: 160px;">
+        <input type="text" id="hwTask" placeholder="Что задали..." style="min-width: 180px;">
+        <div style="display:flex;align-items:center;gap:4px;">
+          <small style="color:var(--muted);font-weight:700;">Задали:</small>
+          <input type="date" id="hwDateGiven" title="Когда задали">
+        </div>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <small style="color:var(--muted);font-weight:700;">На когда:</small>
+          <input type="date" id="hwDateDue" title="На какое число задали">
+        </div>
         <button class="btn-star" onclick="addHw()">✦ Записать</button>
       </div>
       <div id="hwList"></div>
     </section>
+
 
     <!-- 4. ОЦЕНКИ -->
     <section id="grades" class="panel">
